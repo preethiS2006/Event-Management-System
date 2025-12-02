@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>All Registrations</h1>
+
+<table class="table">
+  <thead>
+    <tr>
+      <th>Reg ID</th>
+      <th>User</th>
+      <th>Email</th>
+      <th>Event</th>
+      <th>Fee</th>
+      <th>Status</th>
+      <th>Notifications</th>
+      <th>Lab / Event</th>
+      <th>Certificate</th>
+      <th>Time</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in regs %}
+    <tr>
+      <td>{{ r.reg_code }}</td>
+      <td>{{ r.user.name }}</td>
+      <td>{{ r.user.email }}</td>
+      <td>{{ r.event.title }}</td>
+      <td>₹ {{ r.event.price }}</td>
+      <td>
+        {% if r.status == 'paid' %}
+          <span class="badge badge-success">Payment Successful</span><br>
+          <small class="muted">Payment received from account: {{ r.account_number or 'N/A' }}</small>
+        {% else %}
+          <span class="badge badge-warning">Payment Pending</span>
+        {% endif %}
+      </td>
+      <td>
+        <small>
+          Reg email:
+          {% if r.registration_email_sent %}
+            <span class="badge badge-success">Sent</span>
+          {% else %}
+            <span class="badge badge-muted">Not sent</span>
+          {% endif %}
+          <br>
+          Payment email:
+          {% if r.payment_email_sent %}
+            <span class="badge badge-success">Sent</span>
+          {% else %}
+            <span class="badge badge-muted">Not sent</span>
+          {% endif %}
+        </small>
+      </td>
+      <td>
+        {% if r.lab_completed %}
+          <span class="badge badge-success">Completed</span>
+        {% elif r.lab_start_time %}
+          <span class="badge badge-info">In Progress</span>
+        {% else %}
+          <span class="badge badge-muted">Not started</span>
+        {% endif %}
+      </td>
+      <td>
+        {% if r.certificate_downloaded %}
+          <span class="badge badge-success">Downloaded</span>
+        {% elif r.status == 'paid' and r.lab_completed %}
+          <span class="badge badge-info">Ready</span>
+        {% else %}
+          <span class="badge badge-muted">Not available</span>
+        {% endif %}
+      </td>
+      <td>{{ r.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

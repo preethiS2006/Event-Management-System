@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>My Registrations</h1>
+
+{% if regs %}
+<table class="table">
+  <thead>
+    <tr>
+      <th>Event</th>
+      <th>Category</th>
+      <th>Date</th>
+      <th>Venue</th>
+      <th>Reg ID</th>
+      <th>Payment</th>
+      <th>Lab / Event</th>
+      <th>Certificate</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in regs %}
+      <tr>
+        <td>{{ r.event.title }}</td>
+        <td>{{ r.event.category }}</td>
+        <td>{{ r.event.date.strftime('%Y-%m-%d %H:%M') }}</td>
+        <td>{{ r.event.venue }}</td>
+        <td>{{ r.reg_code }}</td>
+        <td>
+          {% if r.status == 'paid' %}
+            <span class="badge badge-success">Payment Successful</span>
+          {% else %}
+            <span class="badge badge-warning">Payment Pending</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if r.status == 'paid' %}
+            {% if not r.lab_completed %}
+              <a class="btn primary" href="{{ url_for('start_lab', reg_id=r.id) }}">Start Event (30 min)</a>
+            {% else %}
+              <span class="badge badge-success">Event Completed</span>
+            {% endif %}
+          {% else %}
+            <span class="badge badge-muted">Waiting for admin to confirm payment</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if r.status == 'paid' and r.lab_completed %}
+            {% if r.certificate_downloaded %}
+              <span class="badge badge-success">Certificate Downloaded</span>
+            {% else %}
+              <a class="btn" href="{{ url_for('user_certificate', reg_id=r.id) }}">Download Certificate</a>
+            {% endif %}
+          {% else %}
+            <span class="badge badge-muted">Not available</span>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+  <p>You have not registered for any events yet.</p>
+{% endif %}
+
+<div style="margin-top: 16px;">
+  <a class="btn" href="{{ url_for('index') }}">Back to Home</a>
+</div>
+
+{% endblock %}

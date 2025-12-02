@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="auth-container">
+  <div class="auth-card">
+    <h2>Register for {{ event.title }}</h2>
+    <p class="muted">Category: {{ event.category }} | Venue: {{ event.venue }}</p>
+    <p class="muted">Date: {{ event.date.strftime('%Y-%m-%d %H:%M') }}</p>
+    <p><strong>Fee: ₹ {{ event.price }}</strong></p>
+
+    <form method="post">
+      <h3>Participant Details</h3>
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" name="dummy_name" value="{{ session.get('name') }}" disabled>
+      </div>
+      <div class="form-group">
+        <label>College Name</label>
+        <input type="text" name="college" required placeholder="Your college name">
+      </div>
+      <div class="form-group-inline">
+        <div class="form-group">
+          <label>Department</label>
+          <input type="text" name="department" placeholder="e.g. CSE, ECE">
+        </div>
+        <div class="form-group">
+          <label>Year</label>
+          <input type="text" name="year" placeholder="e.g. 2nd Year">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Phone Number</label>
+        <input type="text" name="phone" required placeholder="Your mobile number">
+      </div>
+
+      <div class="form-group">
+        <label>Questions for Participant</label>
+        <textarea name="questions" rows="3" placeholder="Any previous experience, expectations, etc."></textarea>
+      </div>
+
+      <h3>Payment Details</h3>
+      <div class="form-group">
+        <label>Name on Card / Account</label>
+        <input type="text" name="card_name" required placeholder="Name on card or account">
+      </div>
+      <div class="form-group-inline">
+        <div class="form-group">
+          <label>Card Type</label>
+          <select name="card_type" required>
+            <option value="">Select card type</option>
+            <option value="visa">Visa</option>
+            <option value="mastercard">MasterCard</option>
+            <option value="rupay">RuPay</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Account Number (12 digits)</label>
+          <input type="text" name="account_number" required maxlength="12" pattern="\d{12}" placeholder="123456789012">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>PIN (4 digits, demo only)</label>
+        <input type="password" name="payment_pin" required maxlength="4" pattern="\d{4}" placeholder="****">
+        <small class="muted">Demo payment only. No real money is processed.</small>
+      </div>
+
+      <button type="submit" class="btn primary" style="width:100%;margin-top:8px;">Pay & Submit Registration</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

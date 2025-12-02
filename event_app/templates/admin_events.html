@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Manage Events</h1>
+<p><a class="btn primary" href="{{ url_for('create_event') }}">Create New Event</a></p>
+
+<table class="table">
+  <thead>
+    <tr>
+      <th>Title</th>
+      <th>Category</th>
+      <th>Date</th>
+      <th>Venue</th>
+      <th>Seats</th>
+      <th>Price</th>
+      <th>Status</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for e in events %}
+      <tr>
+        <td>{{ e.title }}</td>
+        <td>{{ e.category }}</td>
+        <td>{{ e.date.strftime('%Y-%m-%d %H:%M') }}</td>
+        <td>{{ e.venue }}</td>
+        <td>{{ e.max_seats }}</td>
+        <td>₹ {{ e.price }}</td>
+        <td>
+          {% if e.completed %}
+            <span class="badge badge-success">Completed</span>
+          {% else %}
+            <span class="badge badge-info">Upcoming</span>
+          {% endif %}
+        </td>
+        <td>
+          <a class="btn" href="{{ url_for('edit_event', event_id=e.id) }}">Edit</a>
+          <form method="post" action="{{ url_for('delete_event', event_id=e.id) }}" style="display:inline;" onsubmit="return confirm('Delete this event?');">
+            <button type="submit" class="btn">Delete</button>
+          </form>
+          <a class="btn" href="{{ url_for('event_participants', event_id=e.id) }}">Participants</a>
+        </td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

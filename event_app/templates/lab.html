@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Lab / Quiz - {{ reg.event.title }}</h1>
+<p>Welcome, {{ reg.user.name }}. Please answer the short quiz below, then click "End Lab" to finish.</p>
+
+<div class="lab-layout">
+  <div class="lab-info" style="width:100%; max-width:600px;">
+    <h3>Quick Questions</h3>
+    <form id="lab-complete-form" method="post" action="{{ url_for('complete_lab', reg_id=reg.id) }}">
+
+      {# Event-specific questions #}
+      {% if 'Resume' in reg.event.title %}
+        <div class="form-group">
+          <label>1. Which of these is most important in a good resume?</label>
+          <div>
+            <label><input type="radio" name="q1" value="design_only"> Fancy colors and design only</label><br>
+            <label><input type="radio" name="q1" value="clear_content"> Clear content, skills and achievements</label><br>
+            <label><input type="radio" name="q1" value="long_paragraphs"> Very long paragraphs</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>2. What should you avoid in a resume?</label>
+          <div>
+            <label><input type="radio" name="q2" value="spelling_errors"> Spelling mistakes and wrong info</label><br>
+            <label><input type="radio" name="q2" value="honest_info"> Honest and correct information</label><br>
+            <label><input type="radio" name="q2" value="contact_info"> Contact details</label>
+          </div>
+        </div>
+
+      {% else %}
+        <div class="form-group">
+          <label>1. What is one key point from this event?</label>
+          <textarea name="q1" rows="3" placeholder="Type your answer here..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>2. How will you use this knowledge in the future?</label>
+          <textarea name="q2" rows="3" placeholder="Type your answer here..."></textarea>
+        </div>
+      {% endif %}
+
+      <p class="muted">When you click "End Lab", this session will be marked as completed and you can download your certificate on the next page.</p>
+      <button type="submit" class="btn" style="margin-top:10px;">End Lab</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

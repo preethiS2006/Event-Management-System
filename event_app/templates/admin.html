@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Admin Panel</h1>
+    <p class="subtitle">Manage events, registrations, payments and certificates in one place.</p>
+  </div>
+  <div class="page-header-actions">
+    <a class="btn primary" href="{{ url_for('create_event') }}">+ Create Event</a>
+    <a class="btn" href="{{ url_for('admin_events') }}">View All Events</a>
+  </div>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <h3>Total Events</h3>
+    <p>{{ total_events }}</p>
+  </div>
+  <div class="stat-card">
+    <h3>Total Participants</h3>
+    <p>{{ total_participants }}</p>
+  </div>
+  <div class="stat-card">
+    <h3>Upcoming Events</h3>
+    <p>{{ upcoming_events }}</p>
+  </div>
+</div>
+
+<div class="admin-layout">
+  <section class="admin-panel left">
+    <h2>Top Registered Events</h2>
+    <canvas id="topEventsChart" height="120"></canvas>
+  </section>
+
+  <section class="admin-panel right">
+    <h2>Recent Registrations</h2>
+    {% if recent_regs %}
+    <table class="table compact">
+      <thead>
+        <tr>
+          <th>Reg ID</th>
+          <th>User</th>
+          <th>Event</th>
+          <th>Status</th>
+          <th>Time</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in recent_regs %}
+        <tr>
+          <td>{{ r.reg_code }}</td>
+          <td>{{ r.user.name }}</td>
+          <td>{{ r.event.title }}</td>
+          <td>
+            {% if r.status == 'paid' %}
+              <span class="badge badge-success">Payment Successful</span>
+            {% else %}
+              <span class="badge badge-warning">Pending</span>
+            {% endif %}
+          </td>
+          <td>{{ r.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td>
+            {% if r.status != 'paid' %}
+              <form method="post" action="{{ url_for('admin_confirm_registration', reg_id=r.id) }}" style="display:inline;">
+                <button type="submit" class="btn">Payment Received</button>
+              </form>
+            {% else %}
+              <span class="badge badge-success">Done</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <p class="muted">No registrations yet.</p>
+    {% endif %}
+  </section>
+</div>
+
+<section class="admin-quick-actions">
+  <div class="admin-card">
+    <h3>Manage Events</h3>
+    <p>Create, update and close registrations for all events.</p>
+    <a class="btn" href="{{ url_for('admin_events') }}">Go to Events</a>
+  </div>
+  <div class="admin-card">
+    <h3>Participants & Payments</h3>
+    <p>Confirm payments and download participants list for each event.</p>
+    <a class="btn" href="{{ url_for('admin_events') }}">View Participants</a>
+    <a class="btn btn-outline" href="{{ url_for('admin_all_registrations') }}">All Registrations</a>
+  </div>
+  <div class="admin-card">
+    <h3>Certificates</h3>
+    <p>Mark completed events and generate participation certificates.</p>
+    <p class="muted">Certificates downloaded: {{ downloaded_certs }} / Completed labs: {{ completed_labs }}</p>
+    <a class="btn" href="{{ url_for('admin_certificates') }}">Manage Certificates</a>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const topEventLabels = [
+    {% for e, count in top_events %}
+      "{{ e.title|replace('"','\\"') }}",
+    {% endfor %}
+  ];
+  const topEventData = [
+    {% for e, count in top_events %}
+      {{ count }},
+    {% endfor %}
+  ];
+
+  const ctx = document.getElementById('topEventsChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: topEventLabels,
+      datasets: [{
+        label: 'Registrations',
+        data: topEventData,
+        backgroundColor: 'rgba(59, 130, 246, 0.6)',
+        borderColor: 'rgba(59, 130, 246, 1)',
+        borderWidth: 1
+      }]
+    },
+    options: {
+      plugins: {
+        legend: { display: false }
+      },
+      scales: {
+        y: { beginAtZero: true }
+      }
+    }
+  });
+</script>
+{% endblock %}

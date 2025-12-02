@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Admin Dashboard</h1>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <h3>Total Events</h3>
+    <p>{{ total_events }}</p>
+  </div>
+  <div class="stat-card">
+    <h3>Total Participants</h3>
+    <p>{{ total_participants }}</p>
+  </div>
+  <div class="stat-card">
+    <h3>Upcoming Events</h3>
+    <p>{{ upcoming_events }}</p>
+  </div>
+</div>
+
+<h3>Top 5 Registered Events</h3>
+<canvas id="topEventsChart" height="120"></canvas>
+
+<p style="margin-top:20px;">
+  <a class="btn" href="{{ url_for('admin_events') }}">Manage Events</a>
+</p>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const topEventLabels = [
+    {% for e, count in top_events %}
+      "{{ e.title|replace('"','\\"') }}",
+    {% endfor %}
+  ];
+  const topEventData = [
+    {% for e, count in top_events %}
+      {{ count }},
+    {% endfor %}
+  ];
+
+  const ctx = document.getElementById('topEventsChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: topEventLabels,
+      datasets: [{
+        label: 'Registrations',
+        data: topEventData,
+        backgroundColor: 'rgba(54, 162, 235, 0.6)',
+        borderColor: 'rgba(54, 162, 235, 1)',
+        borderWidth: 1
+      }]
+    },
+    options: {
+      plugins: {
+        legend: { display: false }
+      },
+      scales: {
+        y: { beginAtZero: true }
+      }
+    }
+  });
+</script>
+{% endblock %}

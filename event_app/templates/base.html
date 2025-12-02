@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Event Management</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  {% set is_logged_in = session.get('user_id') or session.get('role') == 'admin' %}
+  <nav>
+    <div>
+      <a href="{{ url_for('index') }}">Home</a>
+      <a href="{{ url_for('list_events') }}">Events</a>
+      {% if session.get('user_id') and session.get('role') != 'admin' %}
+        <a href="{{ url_for('my_events') }}">My Registrations</a>
+      {% endif %}
+      {% if session.get('role') == 'admin' %}
+        <a href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a>
+      {% endif %}
+    </div>
+    <div>
+      {% if is_logged_in %}
+        <span>Logged in as {{ session.get('name') }}</span>
+        <a href="{{ url_for('logout') }}">Logout</a>
+      {% else %}
+        <a href="{{ url_for('login') }}">Login</a>
+        <a href="{{ url_for('user_register') }}">Register</a>
+      {% endif %}
+    </div>
+  </nav>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <ul class="flashes">
+        {% for category, msg in messages %}
+          <li class="{{ category }}">{{ msg }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% endwith %}
+
+  <main>
+    {% if request.endpoint != 'index' %}
+      <div class="back-home">
+        <a class="btn btn-outline" href="{{ url_for('index') }}" id="back-button">&#8592; Back</a>
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  <script>
+    // Make the global Back button behave like browser back, with a fallback to Home.
+    (function() {
+      var backBtn = document.getElementById('back-button');
+      if (backBtn) {
+        backBtn.addEventListener('click', function(e) {
+          // If there is a referrer (previous page), use history.back()
+          if (document.referrer && document.referrer !== window.location.href) {
+            e.preventDefault();
+            window.history.back();
+          }
+          // else: no referrer (for example, opened directly) -> normal link to Home
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

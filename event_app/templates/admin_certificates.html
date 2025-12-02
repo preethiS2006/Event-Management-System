@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Certificates Overview</h1>
+<p class="muted">See which participants have completed their labs and downloaded certificates.</p>
+
+<table class="table">
+  <thead>
+    <tr>
+      <th>Reg ID</th>
+      <th>User</th>
+      <th>Email</th>
+      <th>Event</th>
+      <th>Lab Status</th>
+      <th>Certificate Status</th>
+      <th>Time</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in regs %}
+    <tr>
+      <td>{{ r.reg_code }}</td>
+      <td>{{ r.user.name }}</td>
+      <td>{{ r.user.email }}</td>
+      <td>{{ r.event.title }}</td>
+      <td>
+        {% if r.lab_completed %}
+          <span class="badge badge-success">Completed</span>
+        {% elif r.lab_start_time %}
+          <span class="badge badge-info">In Progress</span>
+        {% else %}
+          <span class="badge badge-muted">Not started</span>
+        {% endif %}
+      </td>
+      <td>
+        {% if r.certificate_downloaded %}
+          <span class="badge badge-success">Downloaded</span>
+        {% elif r.status == 'paid' and r.lab_completed %}
+          <span class="badge badge-info">Ready (not downloaded)</span>
+        {% else %}
+          <span class="badge badge-muted">Not available</span>
+        {% endif %}
+      </td>
+      <td>{{ r.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="hero-text">
+    <h1>Campus Event Management Portal</h1>
+    <p>Register for technical, cultural and sports events, manage participants, and generate certificates — all in one place.</p>
+    <div class="hero-actions">
+      <a href="{{ url_for('list_events') }}" class="btn primary">Browse Events</a>
+      {% if not session.get('user_id') %}
+        <a href="{{ url_for('login') }}" class="btn">Student Login</a>
+        <a href="{{ url_for('login') }}" class="btn btn-outline">Admin Login</a>
+      {% else %}
+        <a href="{{ url_for('my_events') }}" class="btn">My Registrations</a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="hero-highlight">
+    <p>Live now</p>
+    <h2>Annual Tech & Cultural Fest</h2>
+    <p class="muted">Workshops • Hackathons • Sports • Cultural Nights</p>
+  </div>
+</section>
+
+<section class="role-cards">
+  <div class="role-card">
+    <h3>Student / Participant</h3>
+    <p>Discover upcoming events, register online, track your registrations, and download certificates.</p>
+    <ul>
+      <li>View and search all events</li>
+      <li>Register & submit basic payment details</li>
+      <li>Get QR ticket after admin approval</li>
+      <li>Download participation certificate</li>
+    </ul>
+    <div class="role-actions">
+      <a href="{{ url_for('list_events') }}" class="btn primary">Go to Events</a>
+      {% if not session.get('user_id') %}
+      <a href="{{ url_for('login') }}" class="btn">Student Login</a>
+      {% else %}
+      <a href="{{ url_for('my_events') }}" class="btn">My Registrations</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="role-card">
+    <h3>Admin</h3>
+    <p>Control the complete event lifecycle: create events, manage seat limits, confirm payments and issue certificates.</p>
+    <ul>
+      <li>Create & update event details</li>
+      <li>Limit and monitor registrations</li>
+      <li>Confirm payments & download participants list</li>
+      <li>Generate participation certificates</li>
+    </ul>
+    <div class="role-actions">
+      <a href="{{ url_for('admin_dashboard') }}" class="btn primary">Admin Dashboard</a>
+      <a href="{{ url_for('login') }}" class="btn btn-outline">Admin Login</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

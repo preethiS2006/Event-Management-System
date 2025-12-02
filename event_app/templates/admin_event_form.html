@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ 'Edit' if event else 'Create' }} Event</h1>
+<form method="post">
+  <div class="form-group">
+    <label>Title</label>
+    <input type="text" name="title" required value="{{ event.title if event else '' }}">
+  </div>
+  <div class="form-group">
+    <label>Description</label>
+    <textarea name="description" rows="4" required>{{ event.description if event else '' }}</textarea>
+  </div>
+  <div class="form-group">
+    <label>Category</label>
+    <select name="category" required>
+      {% for cat in ['Technical','Cultural','Sports','Workshops','Seminars'] %}
+        <option value="{{ cat }}" {% if event and event.category == cat %}selected{% endif %}>{{ cat }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="form-group">
+    <label>Date & Time (YYYY-MM-DD HH:MM)</label>
+    <input type="text" name="date" required value="{{ event.date.strftime('%Y-%m-%d %H:%M') if event else '' }}">
+  </div>
+  <div class="form-group">
+    <label>Venue</label>
+    <input type="text" name="venue" required value="{{ event.venue if event else '' }}">
+  </div>
+  <div class="form-group-inline">
+    <div class="form-group">
+      <label>Max Seats</label>
+      <input type="number" name="max_seats" required min="1" value="{{ event.max_seats if event else '' }}">
+    </div>
+    <div class="form-group">
+      <label>Price (₹)</label>
+      <input type="number" name="price" min="0" value="{{ event.price if event else 0 }}">
+    </div>
+  </div>
+  <div class="form-group form-checkbox">
+    <label>
+      <input type="checkbox" name="completed" {% if event and event.completed %}checked{% endif %}>
+      Mark event as completed (certificates available)
+    </label>
+  </div>
+  <button type="submit" class="btn primary">Save</button>
+  <a href="{{ url_for('admin_events') }}" class="btn">Cancel</a>
+</form>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Events</h1>
+
+<form method="get">
+  <input type="text" name="search" placeholder="Search events" value="{{ request.args.get('search','') }}">
+  <select name="category">
+    <option value="">All Categories</option>
+    {% for cat in ['Technical','Cultural','Sports','Workshops','Seminars'] %}
+      <option value="{{ cat }}" {% if request.args.get('category') == cat %}selected{% endif %}>{{ cat }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="btn">Filter</button>
+</form>
+
+<div class="events-grid">
+  {% for e in events %}
+    {% set registered = e.registrations|selectattr('user_id','equalto', session.get('user_id'))|list %}
+    {% set seat_count = e.registrations|length %}
+    {% set is_full = seat_count >= e.max_seats %}
+    <div class="event-card">
+      <h3>{{ e.title }}</h3>
+      <p>{{ e.description }}</p>
+      <p>Category: {{ e.category }} | Venue: {{ e.venue }}</p>
+      <p>Date: {{ e.date.strftime('%Y-%m-%d %H:%M') }}</p>
+      <p>Seats: {{ seat_count }}/{{ e.max_seats }}</p>
+      <p>Fee: <strong>₹ {{ e.price }}</strong></p>
+
+      <div class="countdown" data-event-time="{{ e.date.isoformat() }}"></div>
+
+      {% if not session.get('user_id') %}
+        <p><a href="{{ url_for('login') }}">Login to register</a></p>
+      {% elif registered %}
+        <p>
+          Already registered. ID: {{ registered[0].reg_code }}
+          <a href="{{ url_for('view_ticket', reg_code=registered[0].reg_code) }}">View Ticket</a>
+        </p>
+      {% elif is_full %}
+        <button class="btn" disabled>Registration Closed</button>
+      {% else %}
+        <a href="{{ url_for('register_event', event_id=e.id) }}" class="btn primary">Register & Pay</a>
+      {% endif %}
+
+      {% if session.get('user_id') %}
+      <form class="feedback-form" method="post" action="{{ url_for('submit_feedback', event_id=e.id) }}">
+        <label>Rate this event:</label>
+        <div class="feedback-rating">
+          <select name="rating">
+          {% for r in range(1,6) %}
+            <option value="{{ r }}">{{ r }} ★</option>
+          {% endfor %}
+          </select>
+        </div>
+        <textarea name="comment" rows="2" placeholder="Share your feedback (optional)"></textarea>
+        <button type="submit" class="btn">Submit Feedback</button>
+      </form>
+      {% endif %}
+    </div>
+  {% else %}
+    <p>No events found.</p>
+  {% endfor %}
+</div>
+{% endblock %}

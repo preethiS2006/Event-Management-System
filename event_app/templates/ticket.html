@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card ticket-card">
+  <h2>Event Ticket</h2>
+  <p><strong>Event:</strong> {{ reg.event.title }}</p>
+  <p><strong>Participant:</strong> {{ reg.user.name }} ({{ reg.user.email }})</p>
+  <p><strong>Venue:</strong> {{ reg.event.venue }}</p>
+  <p><strong>Date:</strong> {{ reg.event.date.strftime('%Y-%m-%d %H:%M') }}</p>
+  <p><strong>Registration ID:</strong> {{ reg.reg_code }}</p>
+  <p><strong>Status:</strong>
+    {% if reg.status == 'paid' %}
+      <span class="badge badge-success">Paid</span>
+    {% else %}
+      <span class="badge badge-warning">Pending</span>
+    {% endif %}
+  </p>
+
+  <div class="ticket-qr">
+    <img src="{{ url_for('ticket_qr', reg_code=reg.reg_code) }}" alt="QR Code">
+  </div>
+  <p class="ticket-note">Show this QR code at the entry gate.</p>
+
+  {% if not reg.lab_completed %}
+    <a class="btn primary" href="{{ url_for('start_lab', reg_id=reg.id) }}">Start Lab (10 min)</a>
+  {% else %}
+    <span class="badge badge-success">Lab Completed</span>
+    <a class="btn" href="{{ url_for('user_certificate', reg_id=reg.id) }}">Download Certificate</a>
+  {% endif %}
+</div>
+{% endblock %}
